@@ -1,0 +1,304 @@
+{
+  "Metadata": {
+    "Cols": [
+      {
+        "FieldName": "OWNER_ID",
+        "DataType": "Integer",
+        "Size": 0,
+        "Precision": 9,
+        "Required": false
+      },
+      {
+        "FieldName": "ISSUER_ID",
+        "DataType": "Integer",
+        "Size": 0,
+        "Precision": 9,
+        "Required": true
+      },
+      {
+        "FieldName": "CARD_ID",
+        "DataType": "WideString",
+        "Size": 50,
+        "Precision": 0,
+        "Required": true
+      },
+      {
+        "FieldName": "CARDNOTE",
+        "DataType": "WideString",
+        "Size": 50,
+        "Precision": 0,
+        "Required": false
+      },
+      {
+        "FieldName": "KIND",
+        "DataType": "SmallInt",
+        "Size": 0,
+        "Precision": 4,
+        "Required": false
+      },
+      {
+        "FieldName": "ITEM",
+        "DataType": "WideString",
+        "Size": 20,
+        "Precision": 0,
+        "Required": false
+      },
+      {
+        "FieldName": "OVERDRAFT",
+        "DataType": "Boolean",
+        "Size": 0,
+        "Precision": 0,
+        "Required": false
+      },
+      {
+        "FieldName": "ORDERLIMIT",
+        "DataType": "WideString",
+        "Size": 1,
+        "Precision": 0,
+        "Required": false
+      },
+      {
+        "FieldName": "BALANCE",
+        "DataType": "FMTBcdField",
+        "Size": 2,
+        "Precision": 18,
+        "Required": false
+      },
+      {
+        "FieldName": "BALANCE_DATE",
+        "DataType": "DateTime",
+        "Size": 0,
+        "Precision": 0,
+        "Required": false
+      },
+      {
+        "FieldName": "DAYLIMIT",
+        "DataType": "FMTBcdField",
+        "Size": 3,
+        "Precision": 18,
+        "Required": false
+      },
+      {
+        "FieldName": "DAYLIMIT_DATE",
+        "DataType": "DateTime",
+        "Size": 0,
+        "Precision": 0,
+        "Required": false
+      },
+      {
+        "FieldName": "DAYAMOUNT",
+        "DataType": "FMTBcdField",
+        "Size": 3,
+        "Precision": 18,
+        "Required": false
+      },
+      {
+        "FieldName": "MONTHLIMIT",
+        "DataType": "FMTBcdField",
+        "Size": 3,
+        "Precision": 18,
+        "Required": false
+      },
+      {
+        "FieldName": "MONTHLIMIT_DATE",
+        "DataType": "DateTime",
+        "Size": 0,
+        "Precision": 0,
+        "Required": false
+      },
+      {
+        "FieldName": "MONTHAMOUNT",
+        "DataType": "FMTBcdField",
+        "Size": 3,
+        "Precision": 18,
+        "Required": false
+      }
+    ],
+    "Limit": 10
+  },
+  "Data": {
+    "Rows": [
+      [
+        null,
+        1,
+        "Ч5700",
+        "",
+        2,
+        "0",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ],
+      [
+        null,
+        1,
+        "Ч5700",
+        "",
+        2,
+        "1",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ],
+      [
+        null,
+        1,
+        "Ч5700",
+        "",
+        2,
+        "2",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ],
+      [
+        null,
+        1,
+        "Ч5700",
+        "",
+        2,
+        "3",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ],
+      [
+        null,
+        1,
+        "Ч5700",
+        "",
+        2,
+        "4",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ],
+      [
+        null,
+        1,
+        "Ч5700",
+        "",
+        2,
+        "6",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ],
+      [
+        null,
+        1,
+        "Ч5700",
+        "",
+        2,
+        "7",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ],
+      [
+        1,
+        1,
+        "122",
+        "",
+        2,
+        "0",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ],
+      [
+        1,
+        1,
+        "122",
+        "",
+        2,
+        "1",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ],
+      [
+        1,
+        1,
+        "122",
+        "",
+        2,
+        "2",
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "0",
+        null,
+        null,
+        "0"
+      ]
+    ],
+    "RowCount": 10
+  }
+}

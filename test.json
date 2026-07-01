@@ -1,0 +1,360 @@
+{
+  "Metadata": {
+    "Cols": [
+      {
+        "FieldName": "ISSUER_ID",
+        "DataType": "Integer",
+        "Size": 0
+      },
+      {
+        "FieldName": "CARD_ID",
+        "DataType": "WideString",
+        "Size": 50
+      },
+      {
+        "FieldName": "OWNER_ID",
+        "DataType": "Integer",
+        "Size": 0
+      },
+      {
+        "FieldName": "NOTE",
+        "DataType": "WideString",
+        "Size": 200
+      },
+      {
+        "FieldName": "ENABLED",
+        "DataType": "Boolean",
+        "Size": 0
+      },
+      {
+        "FieldName": "FINALDATE",
+        "DataType": "Date",
+        "Size": 0
+      },
+      {
+        "FieldName": "LIMITSCHEME_ID",
+        "DataType": "Integer",
+        "Size": 0
+      },
+      {
+        "FieldName": "DISCOUNTSCHEME_ID",
+        "DataType": "Integer",
+        "Size": 0
+      },
+      {
+        "FieldName": "BONUSSCHEME_ID",
+        "DataType": "Integer",
+        "Size": 0
+      },
+      {
+        "FieldName": "ONLINE",
+        "DataType": "Integer",
+        "Size": 0
+      },
+      {
+        "FieldName": "EPURSE",
+        "DataType": "Integer",
+        "Size": 0
+      },
+      {
+        "FieldName": "BONUS",
+        "DataType": "Integer",
+        "Size": 0
+      },
+      {
+        "FieldName": "CHANGED",
+        "DataType": "DateTime",
+        "Size": 0
+      },
+      {
+        "FieldName": "VCARD_ID",
+        "DataType": "WideString",
+        "Size": 50
+      },
+      {
+        "FieldName": "CARDHOLDER",
+        "DataType": "WideString",
+        "Size": 50
+      },
+      {
+        "FieldName": "CONTRACTCODE",
+        "DataType": "Integer",
+        "Size": 0
+      },
+      {
+        "FieldName": "NUMDOC",
+        "DataType": "WideString",
+        "Size": 40
+      },
+      {
+        "FieldName": "DATEDOC",
+        "DataType": "Date",
+        "Size": 0
+      },
+      {
+        "FieldName": "EXT_ACCOUNT",
+        "DataType": "WideString",
+        "Size": 50
+      }
+    ],
+    "Limit": 10000
+  },
+  "Data": {
+    "Rows": [
+      [
+        1000000001,
+        "1005539",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "27.12.2019 8:44:12",
+        "2851621587",
+        "Держатель",
+        1005539,
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005540",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "27.12.2019 8:44:19",
+        "2851571533",
+        "Иванов И.И.",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005541",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "27.12.2019 8:44:30",
+        "1667412289",
+        "МАЗ 065",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005542",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "25.12.2019 12:55:54",
+        "2851323847",
+        "",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005543",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        11,
+        null,
+        0,
+        0,
+        0,
+        "25.12.2019 12:57:57",
+        "2851358782",
+        "",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005544",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "25.12.2019 12:55:54",
+        "2851459395",
+        "",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005545",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "25.12.2019 12:55:54",
+        "2851394973",
+        "",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005546",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        20,
+        null,
+        0,
+        0,
+        0,
+        "25.12.2019 12:58:00",
+        "1667080058",
+        "",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005547",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "25.12.2019 12:55:54",
+        "2851339003",
+        "",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005548",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "25.12.2019 12:55:54",
+        "2851341059",
+        "",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005549",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "25.12.2019 12:55:54",
+        "2851361805",
+        "",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ],
+      [
+        1000000001,
+        "1005550",
+        10856,
+        "",
+        true,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "25.12.2019 12:55:54",
+        "2851403510",
+        "",
+        54373,
+        "4",
+        "20.12.2019",
+        "ext_id_for_4"
+      ]
+    ],
+    "RowCount": 12
+  }
+}
