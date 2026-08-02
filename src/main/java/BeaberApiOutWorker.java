@@ -9,7 +9,7 @@ import model.request.*;
 import model.response.SerivoBalanceResponse;
 import model.response.SerivoCardsResponse;
 import model.response.UserCompanyResp;
-import model.response.UserResponse;
+import model.response.UserTsResponse;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -29,6 +29,8 @@ public class BeaberApiOutWorker {
     private final BenzaClient benzaClient = new BenzaClient();
     private final ServioClient servioClient = new ServioClient();
 
+    private List<UserCompanyResp> allUsersCompany;
+
     public void execute() {
         logger.info("Start out servio worker");
         SerivoCardsResponse serivoCardsResponse = servioClient.cardsMethod();
@@ -46,6 +48,9 @@ public class BeaberApiOutWorker {
                         it -> it.getValue().stream().
                                 collect(Collectors.groupingBy((List<String> paramIt) -> new PairKeyCardOwnerId(paramIt.get(1), paramIt.get(2))))));
 
+
+        allUsersCompany = benzaClient.getAlLUsers();
+        benzaClient.getAllTs();
 
         usersProcess(isUser2ParamsToPairCardAndOwnerIdByCadsMethodUsersProcess.get(true), serivoBalanceResponse);
         transportProcess(isUser2ParamsToPairCardAndOwnerIdByCadsMethodUsersProcess.get(false), serivoBalanceResponse);
@@ -93,7 +98,7 @@ public class BeaberApiOutWorker {
                     .map(RequestTSCreate::getName).toList();
             logger.info("Отправляем пакет новых транспортов: " + namesNewTS);
             listReqBatch.forEach(requestTSCreate -> {
-                UserResponse createdUser = benzaClient.sendBenzaCreateNewTS(requestTSCreate);
+                UserTsResponse createdUser = benzaClient.sendBenzaCreateNewTS(requestTSCreate);
                 if (Boolean.FALSE.equals(createdUser.getIsSuccess())) {
                     logger.info(String.format("Пользователь по имени: %s и rfidNumber: %s не создан!!",
                             requestTSCreate.getName(),
@@ -308,7 +313,7 @@ public class BeaberApiOutWorker {
                     .map(RequestUserCreate::getFirstName).toList();
             logger.info("Отправляем пакет новых пользователей: " + namesNewUsers);
             listReqBatch.forEach(requestUserCreate -> {
-                UserResponse createdUser = benzaClient.sendBenzaCreateNewUsers(requestUserCreate);
+                UserTsResponse createdUser = benzaClient.sendBenzaCreateNewUsers(requestUserCreate);
                 if (Boolean.FALSE.equals(createdUser.getIsSuccess())) {
                     logger.info(String.format("Пользователь по имени: %s и rfidNumber: %s не создан!!",
                             requestUserCreate.getFirstName(),
@@ -332,7 +337,7 @@ public class BeaberApiOutWorker {
 
     private List<Integer> sendBenzaGetAllUsersCompany(List<String> usersNumbersForBlock) {
         logger.info("Подготовка запроса в Бензу");
-        List<Integer> resp = benzaClient.getAlLUsers().stream()
+        List<Integer> resp = allUsersCompany.stream()
                 .filter(it -> usersNumbersForBlock.contains(it.getRfidNumber()))
                 .map(UserCompanyResp::getId)
                 .toList();
@@ -350,7 +355,7 @@ public class BeaberApiOutWorker {
             List<Integer> idsButchList = blockIds.subList(i, end);
             logger.info("Обновляем пользователей по ids: " + idsButchList);
             idsButchList.forEach(id -> {
-                UserResponse createdUser = benzaClient.sendBenzaUpdateUserStatus(id);
+                UserTsResponse createdUser = benzaClient.sendBenzaUpdateUserStatus(id);
                 if (Boolean.FALSE.equals(createdUser.getIsSuccess())) {
                     logger.info(String.format("Пользователь по id: %s, не блокирован!!", id));
                 } else {

@@ -2,13 +2,18 @@ package client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.val;
 import model.auth.AuthRequest;
 import model.auth.AuthResponse;
 import model.request.RequestTSCreate;
 import model.request.RequestUserCreate;
+import model.request.TsUpdateModel;
+import model.request.UserUpdateModel;
+import model.response.TsCompanyResp;
 import model.response.UserCompanyResp;
-import model.response.UserResponse;
+import model.response.UserTsResponse;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.crypto.Cipher;
@@ -41,6 +46,9 @@ public class BenzaClient {
     private final String userName = "info@alcapin.ru";
     private final String password = "gBe5ZIOC!Q";
 
+    private List<UserCompanyResp> allUsersCompany;
+    private List<TsCompanyResp> allTsCompany;
+
     public static SecretKeySpec getKeyFromString(String myKey) throws Exception {
         byte[] key = myKey.getBytes(StandardCharsets.UTF_8);
         MessageDigest sha = MessageDigest.getInstance("SHA-256");
@@ -51,16 +59,10 @@ public class BenzaClient {
     }
 
 
-    public UserResponse sendBenzaCreateNewUsers(RequestUserCreate requestUserCreate) {
+    public UserTsResponse sendBenzaCreateNewUsers(RequestUserCreate requestUserCreate) {
         logger.info("Запрос в Benza сервис для для создания пользователей по параметрам: " + requestUserCreate);
-        String existToken = getExistToken();
-        if (existToken.isBlank()) {
-            logger.info("Получение нового токена");
-            AuthRequest authRequest = new AuthRequest(userName, password);
-            AuthResponse authResp = newTokenReq(authRequest);
-            existToken = authResp.getAccessToken();
-            writeNewToken(existToken);
-        }
+        String existToken = token();
+
         String jsonReq = getReqJson(requestUserCreate);
 
         String fullURl = baseBenzaUrl + "/api/v1/users";
@@ -75,26 +77,27 @@ public class BenzaClient {
 
         HttpResponse<String> response = sendReq(request);
         if (String.valueOf(response.statusCode()).startsWith("4")) {
+            val errorsNode = getErrors(response);
+            for (JsonNode jsonNode : errorsNode) {
+                val errorMessage = jsonNode.path("errorMessage").asText();
+                if (errorMessage.contains("RFID уже существует")) {
+                    return this.updateUser(requestUserCreate);
+                }
+            }
             throw new RuntimeException("При запросе создания пользователя возникла ошибка: " + response.body());
         }
 
         try {
-            return objectMapper.readValue(response.body(), UserResponse.class);
+            return objectMapper.readValue(response.body(), UserTsResponse.class);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public UserResponse sendBenzaCreateNewTS(RequestTSCreate requestTSCreate) {
+    public UserTsResponse sendBenzaCreateNewTS(RequestTSCreate requestTSCreate) {
         logger.info("Запрос в Benza сервис для создания транспортов по параметрам: " + requestTSCreate);
-        String existToken = getExistToken();
-        if (existToken.isBlank()) {
-            logger.info("Получение нового токена");
-            AuthRequest authRequest = new AuthRequest(userName, password);
-            AuthResponse authResp = newTokenReq(authRequest);
-            existToken = authResp.getAccessToken();
-            writeNewToken(existToken);
-        }
+        String existToken = token();
+
         String jsonReq = getReqJson(requestTSCreate);
 
         String fullURl = baseBenzaUrl + "/api/v1/transports";
@@ -104,21 +107,116 @@ public class BenzaClient {
                 .POST(HttpRequest.BodyPublishers.ofString(jsonReq))
                 .header("Content-type", "application/json")
                 .header("Accept", "text/plain")
-                .header("Authorization","Bearer " + existToken)
+                .header("Authorization", "Bearer " + existToken)
                 .build();
 
         HttpResponse<String> resp = sendReq(req);
         if (String.valueOf(resp.statusCode()).startsWith("4")) {
+            val errorsNode = getErrors(resp);
+            for (JsonNode jsonNode : errorsNode) {
+                val errorMessage = jsonNode.path("errorMessage").asText();
+                if (errorMessage.contains("RFID уже существует")) {
+                    return this.updateTs(requestTSCreate);
+                }
+            }
             throw new RuntimeException("При запросе создания пользователя возникла ошибка: " + resp.body());
         }
 
         try {
-            return objectMapper.readValue(resp.body(), UserResponse.class);
+            return objectMapper.readValue(resp.body(), UserTsResponse.class);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
-
     }
+
+    private JsonNode getErrors( HttpResponse<String> resp) {
+        try {
+            return objectMapper.readTree(resp.body()).path("errors");
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private UserTsResponse updateTs(RequestTSCreate requestTSCreate) {
+        logger.info("Запрос в Benza сервис для обновления транспорта по параметрам: " + requestTSCreate);
+        String existToken = token();
+
+        TsUpdateModel model = new TsUpdateModel(
+                requestTSCreate.getName(),
+                requestTSCreate.getNumber(),
+                requestTSCreate.getModel(),
+                requestTSCreate.getServiceDate()
+        );
+
+        String jsonReq = getReqJson(model);
+
+        val tsCompanyResp = allTsCompany.stream().filter(it -> requestTSCreate.getRfidNumber().equals(it.rfidNumber())).findFirst()
+                .orElseThrow(() -> new RuntimeException("ТС с данным rfid не найдет"));
+
+        String fullURl = baseBenzaUrl + "/api/v1/transports/" + tsCompanyResp;
+
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(fullURl))
+                .PUT(HttpRequest.BodyPublishers.ofString(jsonReq))
+                .header("Content-type", "application/json")
+                .header("Accept", "text/plain")
+                .header("Authorization", "Bearer " + existToken)
+                .build();
+
+        HttpResponse<String> resp = sendReq(req);
+
+        if (String.valueOf(resp.statusCode()).startsWith("4")) {
+            throw new RuntimeException("При обновлении ТС возникла ошибка: " + resp.body());
+        }
+
+        try {
+            return objectMapper.readValue(resp.body(), UserTsResponse.class);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private UserTsResponse updateUser(RequestUserCreate requestUserCreate) {
+        logger.info("Запрос в Benza сервис для обновления пользователя по параметрам: " + requestUserCreate);
+        String existToken = token();
+
+        UserUpdateModel model = new UserUpdateModel(
+                requestUserCreate.getLastName(),
+                requestUserCreate.getFirstName(),
+                requestUserCreate.getMiddleName(),
+                requestUserCreate.getServiceDate(),
+                requestUserCreate.getRoleId(),
+                requestUserCreate.getIsTransportAuthorization(),
+                requestUserCreate.getAuthorizationTypeId());
+
+        val userCompanyResp = allUsersCompany.stream().filter(it -> requestUserCreate.getRfidNumber().equals(it.getRfidNumber())).findFirst()
+                .orElseThrow(() -> new RuntimeException("Пользователь с данным rfid не найдет"));
+
+        String jsonReq = getReqJson(model);
+
+        String fullURl = baseBenzaUrl + "/api/v1/users/" + userCompanyResp.getId();
+
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(fullURl))
+                .PUT(HttpRequest.BodyPublishers.ofString(jsonReq))
+                .header("Content-type", "application/json")
+                .header("Accept", "text/plain")
+                .header("Authorization", "Bearer " + existToken)
+                .build();
+
+        HttpResponse<String> resp = sendReq(req);
+
+        if (String.valueOf(resp.statusCode()).startsWith("4")) {
+            throw new RuntimeException("При обновлении пользователя возникла ошибка: " + resp.body());
+        }
+
+        try {
+            return objectMapper.readValue(resp.body(), UserTsResponse.class);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 
     private <T> String getReqJson(T requestCreate) {
         try {
@@ -236,17 +334,10 @@ public class BenzaClient {
         }
     }
 
-    public UserResponse sendBenzaUpdateUserStatus(int userId) {
+    public UserTsResponse sendBenzaUpdateUserStatus(int userId) {
         logger.info("Запрос на блокировку пользорвателя: " + userId);
         String fullUrl = baseBenzaUrl + "/api/v1/users/" + userId + "/blocked";
-        String existToken = getExistToken();
-        if (existToken.isBlank()) {
-            logger.info("Получение нового токена");
-            AuthRequest authRequest = new AuthRequest(userName, password);
-            AuthResponse authResp = newTokenReq(authRequest);
-            existToken = authResp.getAccessToken();
-            writeNewToken(existToken);
-        }
+        String existToken = token();
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(fullUrl))
@@ -258,7 +349,7 @@ public class BenzaClient {
         HttpResponse<String> resp = sendReq(request);
 
         try {
-            return objectMapper.readValue(resp.body(), UserResponse.class);
+            return objectMapper.readValue(resp.body(), UserTsResponse.class);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
@@ -275,14 +366,7 @@ public class BenzaClient {
 
     public List<UserCompanyResp> getAlLUsers() {
         logger.info("Запрос на получение всех пользователей компании");
-        String existToken = getExistToken();
-        if (existToken.isBlank()) {
-            logger.info("Получение нового токена");
-            AuthRequest authRequest = new AuthRequest(userName, password);
-            AuthResponse authResp = newTokenReq(authRequest);
-            existToken = authResp.getAccessToken();
-            writeNewToken(existToken);
-        }
+        String existToken = token();
         String fullURl = baseBenzaUrl + "/api/v1/users";
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -299,11 +383,50 @@ public class BenzaClient {
         }
 
         try {
-            return objectMapper.readValue(response.body(), new TypeReference<List<UserCompanyResp>>() {
+            allUsersCompany = objectMapper.readValue(response.body(), new TypeReference<List<UserCompanyResp>>() {
             });
+            return allUsersCompany;
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void getAllTs() {
+        logger.info("Запрос на получение всех транспортов компании");
+        String existToken = token();
+        String fullURl = baseBenzaUrl + "/api/v1/transports";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(fullURl))
+                .GET()
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + existToken)
+                .build();
+
+        HttpResponse<String> response = sendReq(request);
+
+        if (String.valueOf(response.statusCode()).startsWith("4")) {
+            throw new RuntimeException("При запросе всех транспортов возникла ошибка: " + response.body());
+        }
+
+        try {
+            allTsCompany = objectMapper.readValue(response.body(), new TypeReference<List<TsCompanyResp>>() {});
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private String token() {
+        String curToken = getExistToken();
+        if (curToken.isBlank()) {
+            logger.info("Получение нового токена");
+            AuthRequest authRequest = new AuthRequest(userName, password);
+            AuthResponse authResp = newTokenReq(authRequest);
+            curToken = authResp.getAccessToken();
+            writeNewToken(curToken);
+        }
+
+        return curToken;
     }
 
 
