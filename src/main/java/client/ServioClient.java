@@ -23,7 +23,7 @@ public class ServioClient {
 
 //    private final String baserServioUrl = "http://192.168.0.86:44301/BaseAPI/1_0/";
     private final String baserServioUrl = AppProperties.baseServioUrl + "/BaseAPI/1_0/";
-    private final String nowDateTime = DateTimeFormatter.ofPattern("dd.MM.yyyy H:mm:ss").format(LocalDateTime.now());
+    private final String nowDateTime = DateTimeFormatter.ofPattern("dd.MM.yyyy%20H:mm:ss").format(LocalDateTime.now());
 
     public SerivoCardsResponse cardsMethod() {
         logger.info("Cards request to Servio ");

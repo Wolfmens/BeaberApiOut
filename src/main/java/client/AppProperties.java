@@ -11,6 +11,8 @@ public class AppProperties {
     public static final String baseBenzaUrl;
     public static final String baseServioUrl;
     public static final Integer company_id;
+    public static final String username;
+    public static final String password;
 
     static {
         Properties prop = new Properties();
@@ -33,5 +35,7 @@ public class AppProperties {
         baseBenzaUrl = prop.getProperty("app.base-url.benza");
         baseServioUrl = prop.getProperty("app.base-url.servio");
         company_id = Integer.valueOf(prop.getProperty("app.company-id"));
+        username = prop.getProperty("app.username");
+        password = prop.getProperty("app.password");
     }
 }

@@ -1,7 +1,6 @@
 package client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.val;
@@ -11,6 +10,8 @@ import model.request.RequestTSCreate;
 import model.request.RequestUserCreate;
 import model.request.TsUpdateModel;
 import model.request.UserUpdateModel;
+import model.response.AllTsCompanyResponse;
+import model.response.AllUsersCompanyResponse;
 import model.response.TsCompanyResp;
 import model.response.UserCompanyResp;
 import model.response.UserTsResponse;
@@ -31,6 +32,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Logger;
@@ -43,8 +45,8 @@ public class BenzaClient {
     private final Path tokenPath = Paths.get("..", "system.txt").toAbsolutePath();
 
     private final String baseBenzaUrl = AppProperties.baseBenzaUrl;
-    private final String userName = "info@alcapin.ru";
-    private final String password = "gBe5ZIOC!Q";
+    private final String userName = AppProperties.username;
+    private final String password = AppProperties.password;
 
     private List<UserCompanyResp> allUsersCompany;
     private List<TsCompanyResp> allTsCompany;
@@ -129,7 +131,7 @@ public class BenzaClient {
         }
     }
 
-    private JsonNode getErrors( HttpResponse<String> resp) {
+    private JsonNode getErrors(HttpResponse<String> resp) {
         try {
             return objectMapper.readTree(resp.body()).path("errors");
         } catch (JsonProcessingException e) {
@@ -186,10 +188,10 @@ public class BenzaClient {
                 requestUserCreate.getMiddleName(),
                 requestUserCreate.getServiceDate(),
                 requestUserCreate.getRoleId(),
-                requestUserCreate.getIsTransportAuthorization(),
-                requestUserCreate.getAuthorizationTypeId());
+                requestUserCreate.getIsTransportAuthorization()
+        );
 
-        val userCompanyResp = allUsersCompany.stream().filter(it -> requestUserCreate.getRfidNumber().equals(it.getRfidNumber())).findFirst()
+        val userCompanyResp = allUsersCompany.stream().filter(it -> requestUserCreate.getRfidNumber().equalsIgnoreCase(it.getRfidNumber())).findFirst()
                 .orElseThrow(() -> new RuntimeException("Пользователь с данным rfid не найдет"));
 
         String jsonReq = getReqJson(model);
@@ -367,53 +369,105 @@ public class BenzaClient {
     public List<UserCompanyResp> getAlLUsers() {
         logger.info("Запрос на получение всех пользователей компании");
         String existToken = token();
-        String fullURl = baseBenzaUrl + "/api/v1/users";
+        List<UserCompanyResp> allRecords = new ArrayList<>();
+        Integer afterId = null;
 
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(fullURl))
-                .GET()
-                .header("Content-Type", "application/json")
-                .header("Authorization", "Bearer " + existToken)
-                .build();
+        while (true) {
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            String fullURl = baseBenzaUrl + "/api/v1/users?limit=500&afterId=" + afterId + "&isOrderDesc=true";
 
-        HttpResponse<String> response = sendReq(request);
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(fullURl))
+                    .GET()
+                    .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + existToken)
+                    .build();
 
-        if (String.valueOf(response.statusCode()).startsWith("4")) {
-            throw new RuntimeException("При запросе всех пользователей возникла ошибка: " + response.body());
+            HttpResponse<String> response = sendReq(request);
+
+            if (String.valueOf(response.statusCode()).startsWith("4")) {
+                throw new RuntimeException("При запросе всех пользователей возникла ошибка: " + response.body());
+            }
+            try {
+                List<UserCompanyResp> records = objectMapper.readValue(response.body(), AllUsersCompanyResponse.class).listDatas();
+                // Если API ничего не вернул — заканчиваем
+                if (records == null || records.isEmpty()) {
+                    break;
+                }
+
+                // Добавляем полученные записи в общий List
+
+                allRecords.addAll(records);
+
+                // Если получили меньше 500 записей,
+                // значит это последняя страница
+                if (records.size() < 500) {
+                    break;
+                }
+                // Берём ID последней записи
+                UserCompanyResp lastUser = records.get(records.size() - 1);
+                afterId = lastUser.getId();
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
         }
-
-        try {
-            allUsersCompany = objectMapper.readValue(response.body(), new TypeReference<List<UserCompanyResp>>() {
-            });
-            return allUsersCompany;
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        allUsersCompany = allRecords;
+        return allRecords;
     }
 
     public void getAllTs() {
         logger.info("Запрос на получение всех транспортов компании");
         String existToken = token();
-        String fullURl = baseBenzaUrl + "/api/v1/transports";
+        List<TsCompanyResp> allRecords = new ArrayList<>();
+        Integer afterId = null;
 
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(fullURl))
-                .GET()
-                .header("Content-Type", "application/json")
-                .header("Authorization", "Bearer " + existToken)
-                .build();
+        while (true) {
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            String fullURl = baseBenzaUrl + "/api/v1/transports?limit=500&afterId=" + afterId + "&isOrderDesc=true";
 
-        HttpResponse<String> response = sendReq(request);
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(fullURl))
+                    .GET()
+                    .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + existToken)
+                    .build();
 
-        if (String.valueOf(response.statusCode()).startsWith("4")) {
-            throw new RuntimeException("При запросе всех транспортов возникла ошибка: " + response.body());
+            HttpResponse<String> response = sendReq(request);
+
+            if (String.valueOf(response.statusCode()).startsWith("4")) {
+                throw new RuntimeException("При запросе всех транспортов возникла ошибка: " + response.body());
+            }
+            try {
+                List<TsCompanyResp> records = objectMapper.readValue(response.body(), AllTsCompanyResponse.class).listDatas();
+
+                if (records == null || records.isEmpty()) {
+                    break;
+                }
+                // Добавляем полученные записи в общий List
+                allRecords.addAll(records);
+                // Если получили меньше 500 записей,
+                // значит это последняя страница
+                if (records.size() < 500) {
+                    break;
+                }
+                // Берём ID последней записи
+                TsCompanyResp lastTS = records.get(records.size() - 1);
+                afterId = lastTS.id();
+
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
         }
 
-        try {
-            allTsCompany = objectMapper.readValue(response.body(), new TypeReference<List<TsCompanyResp>>() {});
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        allTsCompany = allRecords;
     }
 
     private String token() {

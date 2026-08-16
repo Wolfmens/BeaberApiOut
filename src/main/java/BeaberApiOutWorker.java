@@ -11,6 +11,7 @@ import model.response.SerivoCardsResponse;
 import model.response.UserCompanyResp;
 import model.response.UserTsResponse;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -60,28 +61,36 @@ public class BeaberApiOutWorker {
 
     private void usersProcess(Map<PairKeyCardOwnerId, List<List<String>>> paramsOwnerIdByCadsMethod, SerivoBalanceResponse serivoBalanceResponse) {
         logger.info("Start user creating process");
-        RequestUpdateUserBenzaModel request = forUsersFrom(paramsOwnerIdByCadsMethod, serivoBalanceResponse);
+        if (MapUtils.isNotEmpty(paramsOwnerIdByCadsMethod)) {
+            RequestUpdateUserBenzaModel request = forUsersFrom(paramsOwnerIdByCadsMethod, serivoBalanceResponse);
 
-        List<String> createdUsersRfidNumbers = sendBenzaNewUsers(request);
+            List<String> createdUsersRfidNumbers = sendBenzaNewUsers(request);
 
-        List<String> usersNumbersForBlock = request.getItems()
-                .stream()
-                .filter(pairIt -> pairIt.getKey().equals(true))
-                .map(Pair::getValue)
-                .map(RequestUserCreate::getRfidNumber)
-                .filter(createdUsersRfidNumbers::contains)
-                .toList();
+            List<String> usersNumbersForBlock = request.getItems()
+                    .stream()
+                    .filter(pairIt -> pairIt.getKey().equals(true))
+                    .map(Pair::getValue)
+                    .map(RequestUserCreate::getRfidNumber)
+                    .filter(createdUsersRfidNumbers::contains)
+                    .toList();
 
-        List<Integer> allUsersIdsCompanyFroBlocking = sendBenzaGetAllUsersCompany(usersNumbersForBlock);
+            List<Integer> allUsersIdsCompanyFroBlocking = sendBenzaGetAllUsersCompany(usersNumbersForBlock);
 
-        sendBenzaBlockStatusNewUsers(allUsersIdsCompanyFroBlocking);
+            sendBenzaBlockStatusNewUsers(allUsersIdsCompanyFroBlocking);
+        } else {
+            logger.info("Cards is users is empty");
+        }
     }
 
     private void transportProcess(Map<PairKeyCardOwnerId, List<List<String>>> paramsOwnerIdByCadsMethod, SerivoBalanceResponse serivoBalanceResponse) {
         logger.info("Start process for transport creating");
-        RequestTSUpdateBenzaModel request = forTSFrom(paramsOwnerIdByCadsMethod, serivoBalanceResponse);
+        if (MapUtils.isNotEmpty(paramsOwnerIdByCadsMethod)) {
+            RequestTSUpdateBenzaModel request = forTSFrom(paramsOwnerIdByCadsMethod, serivoBalanceResponse);
+            sendBenzaNewTransports(request);
+        } else {
+            logger.info("Cards is transports is empty");
+        }
 
-        sendBenzaNewTransports(request);
     }
 
     private void sendBenzaNewTransports(RequestTSUpdateBenzaModel request) {
@@ -125,7 +134,7 @@ public class BeaberApiOutWorker {
                 .map(SerivoCardsResponse.Data::rows)
                 .orElseThrow(() -> new RuntimeException("Data Balance from for Benza null"))
                 .stream()
-                .collect(Collectors.groupingBy(it -> new PairKeyCardOwnerId(it.getFirst(), it.get(2))));
+                .collect(Collectors.groupingBy(it -> new PairKeyCardOwnerId(it.get(2), it.getFirst())));
 
         List<RequestTSCreate> items = new ArrayList<>();
 
@@ -164,7 +173,9 @@ public class BeaberApiOutWorker {
         if (!StringUtils.isNumeric(vcard)) {
             vcard = StringUtils.EMPTY;
         } else {
-            vcard = new BigInteger(vcard).toString(16);
+            vcard = new BigInteger(vcard, 10)
+                    .toString(16)
+                    .toUpperCase();
         }
         item.setRfidNumber(vcard);
 
@@ -211,7 +222,7 @@ public class BeaberApiOutWorker {
                 .map(SerivoCardsResponse.Data::rows)
                 .orElseThrow(() -> new RuntimeException("Data Balance from for Benza null"))
                 .stream()
-                .collect(Collectors.groupingBy(it -> new PairKeyCardOwnerId(it.getFirst(), it.get(2))));
+                .collect(Collectors.groupingBy(it -> new PairKeyCardOwnerId(it.get(2), it.getFirst())));
 
         List<Pair<Boolean, RequestUserCreate>> items = new ArrayList<>();
 
@@ -253,7 +264,9 @@ public class BeaberApiOutWorker {
         if (!StringUtils.isNumeric(vcard)) {
             vcard = StringUtils.EMPTY;
         } else {
-            vcard = new BigInteger(vcard).toString(16);
+            vcard = new BigInteger(vcard, 10)
+                    .toString(16)
+                    .toUpperCase();
         }
         item.setRfidNumber(vcard);
 
